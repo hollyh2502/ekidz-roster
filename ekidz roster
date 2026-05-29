@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EKIDZ Roster</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand: #FF6B35;
+    --brand-dark: #d94f1a;
+    --brand-light: #fff3ee;
+    --green: #06D6A0;
+    --blue: #118AB2;
+    --purple: #9B5DE5;
+    --bg: #f7f5f2;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e8e4df;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  body { font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .site-header { background: var(--brand); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(255,107,53,0.3); }
+  .header-inner { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-circle { width: 46px; height: 46px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 14px; color: var(--brand); flex-shrink: 0; letter-spacing: -0.5px; }
+  .header-title { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px; color: white; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.75); font-weight: 600; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* SHARE TOAST */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a1a1a; color: white; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px; padding: 12px 22px; border-radius: 99px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 9999; opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; pointer-events: none; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* SHARE MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal { background: white; border-radius: 18px; padding: 28px 24px; max-width: 380px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.18); transform: scale(0.95); transition: transform 0.2s; }
+  .modal-overlay.show .modal { transform: scale(1); }
+  .modal-title { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 18px; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .share-options { display: flex; flex-direction: column; gap: 10px; }
+  .share-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px; color: var(--text); transition: background 0.15s, border-color 0.15s; text-decoration: none; }
+  .share-btn:hover { background: var(--bg); border-color: var(--brand); }
+  .share-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .icon-wa { background: #25D366; }
+  .icon-copy { background: var(--bg); border: 1.5px solid var(--border); font-size: 16px; }
+  .modal-close { margin-top: 16px; width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border); background: white; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .modal-close:hover { background: var(--bg); }
+
+  /* MONTH NAV */
+  .month-nav { background: white; border-bottom: 1px solid var(--border); }
+  .month-nav-inner { max-width: 1100px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .month-label { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 20px; color: var(--text); flex: 1; }
+  .month-controls { display: flex; gap: 8px; align-items: center; }
+  .btn { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; transition: transform 0.1s, opacity 0.15s; white-space: nowrap; }
+  .btn:active { transform: scale(0.97); }
+  .btn-ghost { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+  .btn-primary { background: var(--brand); color: white; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-dark { background: var(--text); color: white; }
+  .btn-dark:hover { opacity: 0.82; }
+  .btn-edit-active { background: var(--green); color: white; }
+
+  /* SERVICE FILTER TABS */
+  .filter-tabs { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; gap: 0; border-bottom: 1px solid var(--border); background: white; }
+  .filter-tab { padding: 10px 18px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -1px; transition: color 0.15s; }
+  .filter-tab:hover { color: var(--text); }
+  .filter-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+  /* MAIN */
+  .main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* DATE BLOCK */
+  .date-block { margin-bottom: 52px; padding-bottom: 8px; }
+  .date-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .date-label { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 20px; color: white; background: var(--brand); padding: 7px 20px; border-radius: 99px; letter-spacing: -0.2px; }
+  .date-line { flex: 1; height: 2px; background: linear-gradient(to right, var(--brand), transparent); border-radius: 2px; }
+
+  /* SERVICES GRID — 3 columns on wide, 1 on mobile */
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .services-grid.one-col { grid-template-columns: 1fr; }
+
+  /* SERVICE CARD */
+  .service-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+  .service-card-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fafafa; }
+  .time-pill { background: var(--brand); color: white; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px; padding: 3px 11px; border-radius: 99px; }
+  .time-pill.t2 { background: var(--blue); }
+  .time-pill.t3 { background: var(--purple); }
+
+  /* ROLE ROWS */
+  .role-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 16px 4px; background: #f7f5f2; border-bottom: 1px solid var(--border); }
+  .role-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--border); }
+  .role-row:last-child { border-bottom: none; }
+  .role-row:hover { background: #fdf9f7; }
+  .role-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .role-dot.teacher { background: var(--brand); }
+  .role-dot.volunteer { background: var(--green); }
+  .role-dot.support { background: var(--blue); }
+  .role-dot.section { background: var(--purple); }
+  .role-key { font-size: 11px; font-weight: 700; color: var(--muted); min-width: 72px; flex-shrink: 0; padding-top: 2px; }
+  .role-names { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+  .name-tag { background: var(--bg); border: 1.5px solid var(--border); border-radius: 99px; padding: 2px 9px; font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .name-tag.empty { color: #bbb; border-style: dashed; font-weight: 600; font-style: italic; font-size: 11px; }
+
+  /* EDIT MODE */
+  .role-row.edit-mode { flex-direction: column; gap: 4px; padding: 10px 16px; }
+  .edit-label-row { display: flex; align-items: center; gap: 8px; }
+  .name-input { font-family: 'Nunito Sans', sans-serif; font-size: 13px; font-weight: 600; width: 100%; padding: 5px 9px; border: 1.5px solid var(--border); border-radius: 7px; background: white; outline: none; color: var(--text); }
+  .name-input:focus { border-color: var(--brand); }
+
+  /* PRINT */
+  @media print {
+    .site-header, .month-nav, .filter-tabs, .header-actions { display: none !important; }
+    body { background: white; }
+    .main { padding: 0; max-width: 100%; }
+    .services-grid { grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .service-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    .date-block { break-inside: avoid; margin-bottom: 24px; }
+  }
+  @media (max-width: 860px) {
+    .services-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="logo-circle">EKIDZ</div>
+      <div>
+        <div class="header-title">EKIDZ Roster</div>
+        <div class="header-sub">Kids Ministry · Encounter Church</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="edit-btn" onclick="toggleEdit()" style="color:white;border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);">✏️ Edit</button>
+      <button class="btn btn-ghost" onclick="openShare()" style="color:white;border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);">🔗 Share</button>
+      <button class="btn btn-dark" onclick="window.print()">⬇ Print</button>
+    </div>
+  </div>
+</header>
+
+<div class="month-nav">
+  <div class="month-nav-inner">
+    <div class="month-label" id="month-label"></div>
+    <div class="month-controls">
+      <button class="btn btn-ghost" onclick="changeMonth(-1)">← Prev</button>
+      <button class="btn btn-ghost" onclick="changeMonth(0)">Today</button>
+      <button class="btn btn-ghost" onclick="changeMonth(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-tabs" id="filter-tabs">
+  <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">All Services</button>
+  <button class="filter-tab" data-filter="8am" onclick="setFilter('8am')">8:00 AM</button>
+  <button class="filter-tab" data-filter="1030am" onclick="setFilter('1030am')">10:30 AM</button>
+  <button class="filter-tab" data-filter="5pm" onclick="setFilter('5pm')">5:00 PM</button>
+</div>
+
+<main class="main" id="main-content"></main>
+
+<script>
+const SERVICES = [
+  { key: '8am',    label: '8:00 AM',   pill: '' },
+  { key: '1030am', label: '10:30 AM',  pill: 't2' },
+  { key: '5pm',    label: '5:00 PM',   pill: 't3' },
+];
+
+const ROLES = [
+  { key: 'teachers',   label: 'Teachers',   dot: 'teacher',   section: 'Leadership' },
+  { key: 'volunteers', label: 'Volunteers', dot: 'volunteer', section: 'Leadership' },
+  { key: 'mascot',     label: 'Mascot',     dot: 'support',   section: 'Support' },
+  { key: 'checkin',    label: 'Check-In',   dot: 'support',   section: 'Support' },
+  { key: 'bigkids',    label: 'Big Kids',   dot: 'section',   section: 'Classes' },
+  { key: 'preschool',  label: 'Preschool',  dot: 'section',   section: 'Classes' },
+  { key: 'stars',      label: 'Stars',      dot: 'section',   section: 'Classes' },
+];
+
+// ── ROSTER DATA ──────────────────────────────────────────────────────────────
+let rosterData = {
+  "8am": {
+    "2026-06-07": { teachers:['Megan','Mikaila','Bernice'], volunteers:['Jana','Vicky-Lee','Ellne'], mascot:[], checkin:['Praise'], bigkids:[], preschool:[], stars:[] },
+    "2026-06-14": { teachers:['Holly','Kele','Bianca N'], volunteers:['Kailey','Vicky-Lee'], mascot:[], checkin:['Mikaila'], bigkids:['Holly'], preschool:['Bianca N','Rethabile'], stars:['Kele','Vicky-Lee'] },
+    "2026-06-21": { teachers:['Reinette','Bernice','Praise'], volunteers:['Tetelo','Amy'], mascot:[], checkin:['Kele'], bigkids:['Ps Carina'], preschool:['Reinette','Tetelo'], stars:['Praise','Amy'] },
+    "2026-06-28": { teachers:['Megan','Bernice','Kele'], volunteers:['Rethabile','Ellne'], mascot:[], checkin:['Khanya'], bigkids:['Bernice'], preschool:['Mikaila','Rethabile'], stars:['Kele','Ellne'] },
+  },
+  "1030am": {
+    "2026-06-07": { teachers:['Holly','Erika'], volunteers:['Rethabile','Morapedi','Jade'], mascot:[], checkin:['Kele'], bigkids:[], preschool:[], stars:[] },
+    "2026-06-14": { teachers:['Holly','Praise'], volunteers:['Ps Carina','Michaela'], mascot:[], checkin:['Praise'], bigkids:['Bernice','Michaela'], preschool:['Mikaila','Morapedi'], stars:[] },
+    "2026-06-21": { teachers:['Mikaila','Twane'], volunteers:['Jade','Bianca W'], mascot:[], checkin:['Lwambeso'], bigkids:['Megan','Bianca W'], preschool:['Twane','Jade'], stars:[] },
+    "2026-06-28": { teachers:['Khanya','Michaela'], volunteers:['Morapedi','Shinead'], mascot:[], checkin:['Praise'], bigkids:['Khanya','Shinead'], preschool:['Michaela','Morapedi'], stars:[] },
+  },
+  "5pm": {
+    "2026-06-07": { teachers:['Reinette','Ps Carina','Praise'], volunteers:['Michaela','Lunga','Kavod'], mascot:[], checkin:['Kele'], bigkids:['Bernice','Tetelo'], preschool:['Jade','Michaela'], stars:[] },
+    "2026-06-14": { teachers:['Khanya','Ps Carina'], volunteers:['Onka','Amy'], mascot:[], checkin:['Michaela'], bigkids:['Ps Carina','Onka'], preschool:['Megan','Amy'], stars:[] },
+    "2026-06-21": { teachers:['Holly','Muzi'], volunteers:['Jana','Lwambeso'], mascot:[], checkin:['Mikaila'], bigkids:['Muzi','Lwambeso'], preschool:['Holly','Jana'], stars:[] },
+    "2026-06-28": { teachers:['Joshua','Jade'], volunteers:['Amy','Praise'], mascot:[], checkin:['Praise'], bigkids:['Erika','Amy'], preschool:['Jade','Praise'], stars:[] },
+  }
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let currentYear = 2026;
+let currentMonth = 5; // 0-indexed: 5 = June
+let activeFilter = 'all';
+let editMode = false;
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function getSundaysInMonth(year, month) {
+  const sundays = [];
+  const d = new Date(year, month, 1);
+  while (d.getDay() !== 0) d.setDate(d.getDate() + 1);
+  while (d.getMonth() === month) {
+    sundays.push(new Date(d));
+    d.setDate(d.getDate() + 7);
+  }
+  return sundays;
+}
+
+function toKey(d) {
+  return d.toISOString().split('T')[0];
+}
+
+function formatDateHeading(d) {
+  return d.toLocaleDateString('en-ZA', { weekday:'long', day:'numeric', month:'long' });
+}
+
+function getOrCreate(service, dateKey) {
+  if (!rosterData[service]) rosterData[service] = {};
+  if (!rosterData[service][dateKey]) {
+    rosterData[service][dateKey] = {};
+    ROLES.forEach(r => rosterData[service][dateKey][r.key] = []);
+  }
+  return rosterData[service][dateKey];
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  // Month label
+  const monthName = new Date(currentYear, currentMonth, 1).toLocaleDateString('en-ZA', { month:'long', year:'numeric' });
+  document.getElementById('month-label').textContent = monthName + ' Roster';
+
+  const sundays = getSundaysInMonth(currentYear, currentMonth);
+  const visibleServices = activeFilter === 'all' ? SERVICES : SERVICES.filter(s => s.key === activeFilter);
+
+  let html = '';
+
+  sundays.forEach(sunday => {
+    const dateKey = toKey(sunday);
+    html += `<div class="date-block">
+      <div class="date-heading">
+        <div class="date-label">${formatDateHeading(sunday)}</div>
+        <div class="date-line"></div>
+      </div>
+      <div class="services-grid${activeFilter !== 'all' ? ' one-col' : ''}">`;
+
+    visibleServices.forEach(svc => {
+      const data = getOrCreate(svc.key, dateKey);
+      html += `<div class="service-card">
+        <div class="service-card-header">
+          <span class="time-pill ${svc.pill}">${svc.label}</span>
+        </div>`;
+
+      let lastSection = null;
+      ROLES.forEach(role => {
+        if (role.section !== lastSection) {
+          html += `<div class="role-section-label">${role.section}</div>`;
+          lastSection = role.section;
+        }
+        const names = data[role.key] || [];
+
+        if (editMode) {
+          html += `<div class="role-row edit-mode">
+            <div class="edit-label-row">
+              <div class="role-dot ${role.dot}"></div>
+              <span class="role-key">${role.label}</span>
+            </div>
+            <input class="name-input"
+              data-service="${svc.key}" data-date="${dateKey}" data-role="${role.key}"
+              value="${names.join(', ')}"
+              placeholder="Names separated by commas"
+              onchange="saveName(this)" />
+          </div>`;
+        } else {
+          html += `<div class="role-row">
+            <div class="role-dot ${role.dot}"></div>
+            <span class="role-key">${role.label}</span>
+            <div class="role-names">`;
+          if (names.length === 0) {
+            html += `<span class="name-tag empty">Not assigned</span>`;
+          } else {
+            names.forEach(n => { html += `<span class="name-tag">${n}</span>`; });
+          }
+          html += `</div></div>`;
+        }
+      });
+
+      html += `</div>`; // service-card
+    });
+
+    html += `</div></div>`; // services-grid + date-block
+  });
+
+  document.getElementById('main-content').innerHTML = html;
+
+  // Edit button label
+  const eb = document.getElementById('edit-btn');
+  if (editMode) {
+    eb.textContent = '✅ Done';
+    eb.style.background = 'rgba(6,214,160,0.25)';
+    eb.style.color = 'white';
+  } else {
+    eb.textContent = '✏️ Edit';
+    eb.style.background = 'rgba(255,255,255,0.15)';
+    eb.style.color = 'white';
+  }
+}
+
+function saveName(input) {
+  const { service, date, role } = input.dataset;
+  const names = input.value.split(',').map(s => s.trim()).filter(Boolean);
+  getOrCreate(service, date)[role] = names;
+}
+
+function toggleEdit() {
+  editMode = !editMode;
+  render();
+}
+
+function changeMonth(dir) {
+  if (dir === 0) {
+    const now = new Date();
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+  } else {
+    currentMonth += dir;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+  }
+  render();
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t.dataset.filter === f));
+  render();
+}
+
+render();
+
+function openShare() {
+  const url = window.location.href;
+  const msg = encodeURIComponent('Check out the EKIDZ June Roster here: ' + url);
+  document.getElementById('wa-btn').href = 'https://wa.me/?text=' + msg;
+
+  // If on local file, show a helpful note
+  if (url.startsWith('file://')) {
+    document.querySelector('.modal-sub').textContent = 'Once you upload to Netlify, this link will work for sharing. For now you can copy the URL to test.';
+  } else {
+    document.querySelector('.modal-sub').textContent = 'Send the link to your team so they can check the roster anytime.';
+  }
+  document.getElementById('share-modal').classList.add('show');
+}
+
+function closeShare() {
+  document.getElementById('share-modal').classList.remove('show');
+}
+
+function closeShareIfOverlay(e) {
+  if (e.target === document.getElementById('share-modal')) closeShare();
+}
+
+function copyLink() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    closeShare();
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2800);
+  }).catch(() => {
+    // Fallback
+    prompt('Copy this link:', url);
+  });
+}
+
+</script>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="share-modal" onclick="closeShareIfOverlay(event)">
+  <div class="modal">
+    <div class="modal-title">Share Roster 🙌</div>
+    <div class="modal-sub">Send the link to your team so they can check the roster anytime.</div>
+    <div class="share-options">
+      <a class="share-btn" id="wa-btn" href="#" target="_blank">
+        <div class="share-icon icon-wa">💬</div>
+        Send via WhatsApp
+      </a>
+      <button class="share-btn" onclick="copyLink()">
+        <div class="share-icon icon-copy">🔗</div>
+        Copy link to clipboard
+      </button>
+    </div>
+    <button class="modal-close" onclick="closeShare()">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Link copied to clipboard!</div>
+
+</body>
+</html>
